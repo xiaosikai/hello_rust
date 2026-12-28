@@ -1,0 +1,37 @@
+name: Windows package
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release executable
+        run: cargo build --release -p bevy_demo
+
+      - name: Create zip archive
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "target/release/bevy_demo.exe" `
+            -DestinationPath "bevy_demo-windows-x64.zip" `
+            -Force
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: bevy_demo-windows-x64
+          path: bevy_demo-windows-x64.zip
