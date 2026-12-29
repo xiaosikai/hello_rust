@@ -1,3 +1,5 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
 use std::{
